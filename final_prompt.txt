@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/werkzeug
+- Local repo: /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_claude-sonnet-4.6__20inods/repo  (read & edit files here)
+- Docker container: bugbash-1b331a88  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Content-Length header with plus sign is now accepted instead of rejected
+
+Hi, I recently upgraded werkzeug to the latest dev version and I'm seeing strange behavior with how my app handles incoming requests.
+
+I have a middleware that validates incoming requests and I noticed that requests with a `Content-Length` header value like `+123` are now being treated as having a content length of 123 bytes. Previously (in the stable release), these would be treated as having a content length of 0, which is what I'd expect since `+123` doesn't look like a normal content length value.
+
+This is causing issues in my upload validation pipeline because we're now accepting requests that should be rejected. Our downstream processing reads exactly `content_length` bytes and when it used to get 0 for these malformed headers, it would just skip processing. Now it tries to read 123 bytes and things get weird.
+
+I'm running Python 3.12 on Ubuntu 22.04. I installed from the main branch.
+
+I wonder if maybe a dependency update changed how numbers are parsed? Or maybe there was some kind of internationalization change that relaxed the number format validation? It almost feels like the number parsing got more lenient than it should be for HTTP headers.
+
+I know the HTTP spec says Content-Length should be just digits, no sign prefix. So accepting `+123` seems wrong to me. Could this be related to some Python version difference in how `int()` works? I remember there were some changes around that in recent Python releases.
+
+Anyway, this is a regression from the previous stable release. Malformed Content-Length values with a leading `+` should be rejected, not silently accepted.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-1b331a88 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_claude-sonnet-4.6__20inods/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-1b331a88 bash -c "cd /repo && python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_claude-sonnet-4.6__20inods/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_claude-sonnet-4.6__20inods/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-1b331a88 bash -c "cd /repo && python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_claude-sonnet-4.6__20inods/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
