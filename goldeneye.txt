@@ -1,0 +1,2065 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `3540c157-fb7d-4f63-9824-6ca0dd2aa18f`  
+> - **Started:** 4/20/2026, 7:36:29 AM  
+> - **Duration:** 2m 10s  
+> - **Exported:** 4/20/2026, 7:38:39 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_0f5dfad7.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_0f5dfad7.txt.**
+
+/tmp/prompt_0f5dfad7.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo  (read & edit files here)
+8. - Docker container: bugbash-57527dad  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Content-Length header with plus sign is now accepted instead of rejected
+12. 
+13. Hi, I recently upgraded werkzeug to the latest dev version and I'm seeing strange behavior with how my app handles incoming requests.
+14. 
+15. I have a middleware that validates incoming requests and I noticed that requests with a `Content-Length` header value like `+123` are now being treated as having a content length of 123 bytes. Previously (in the stable release), these would be treated as having a content length of 0, which is what I'd expect since `+123` doesn't look like a normal content length value.
+16. 
+17. This is causing issues in my upload validation pipeline because we're now accepting requests that should be rejected. Our downstream processing reads exactly `content_length` bytes and when it used to get 0 for these malformed headers, it would just skip processing. Now it tries to read 123 bytes and things get weird.
+18. 
+19. I'm running Python 3.12 on Ubuntu 22.04. I installed from the main branch.
+20. 
+21. I wonder if maybe a dependency update changed how numbers are parsed? Or maybe there was some kind of internationalization change that relaxed the number format validation? It almost feels like the number parsing got more lenient than it should be for HTTP headers.
+22. 
+23. I know the HTTP spec says Content-Length should be just digits, no sign prefix. So accepting `+123` seems wrong to me. Could this be related to some Python version difference in how `int()` works? I remember there were some changes around that in recent Python releases.
+24. 
+25. Anyway, this is a regression from the previous stable release. Malformed Content-Length values with a leading `+` should be rejected, not silently accepted.
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-57527dad bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-57527dad bash -c "cd /repo && python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-57527dad bash -c "cd /repo && python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/case_metadata.json.**
+
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/case_metadata.json
+
+```
+File too large to read at once (75.2 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 13s</sub>
+
+### ✅ `bash`
+
+**Check repo status**
+
+$ git --no-pager status --short && echo '---' && pwd
+
+```
+?? final_prompt.txt
+---
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed this down to the request/header parsing path and am patching the regression now.
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `sql`
+
+**Track bugfix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Track bugfix todo",
+  "query": "INSERT INTO todos (id, title, description, status) VALUES ('fix-signed-int-headers', 'Fix signed int header parsing', 'Reject plus-prefixed numeric values for HTTP header integer parsing, then validate with targeted tests.', 'in_progress');"
+}
+```
+
+</details>
+
+```
+1 row(s) inserted. Last inserted row ID: 1.
+```
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "content_length|Content-Length|Content-Range|parse_int|int\\(",
+  "path": "/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src",
+  "output_mode": "content",
+  "n": true,
+  "glob": "*.py",
+  "head_limit": 300
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+Output too large to read at once (33.7 KB). Saved to: /tmp/copilot-tool-output-1776670617258-z46r4e.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:                begin = _plain_int(item)
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:                begin = _plain_int(begin_str)
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:                    end = _plain_int(end_str) + 1
+/tmp/bugbash_fe
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py (lines 1-320)
+
+<details>
+<summary>320 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import email.utils
+4. import re
+5. import typing as t
+6. import warnings
+7. from datetime import date
+8. from datetime import datetime
+9. from datetime import time
+10. from datetime import timedelta
+11. from datetime import timezone
+12. from enum import Enum
+13. from hashlib import sha1
+14. from time import mktime
+15. from time import struct_time
+16. from urllib.parse import quote
+17. from urllib.parse import unquote
+18. 
+19. from ._internal import _dt_as_utc
+20. from ._internal import _plain_int
+21. 
+22. if t.TYPE_CHECKING:
+23.     from _typeshed.wsgi import WSGIEnvironment
+24. 
+25. _token_chars = frozenset(
+26.     "!#$%&'*+-.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ^_`abcdefghijklmnopqrstuvwxyz|~"
+27. )
+28. _etag_re = re.compile(r'([Ww]/)?(?:"(.*?)"|(.*?))(?:\s*,\s*|$)')
+29. _entity_headers = frozenset(
+30.     [
+31.         "allow",
+32.         "content-encoding",
+33.         "content-language",
+34.         "content-length",
+35.         "content-location",
+36.         "content-md5",
+37.         "content-range",
+38.         "content-type",
+39.         "expires",
+40.         "last-modified",
+41.     ]
+42. )
+43. _hop_by_hop_headers = frozenset(
+44.     [
+45.         "connection",
+46.         "keep-alive",
+47.         "proxy-authenticate",
+48.         "proxy-authorization",
+49.         "te",
+50.         "trailer",
+51.         "transfer-encoding",
+52.         "upgrade",
+53.     ]
+54. )
+55. _HTTP_STATUS_CODES = {
+56.     100: "Continue",
+57.     101: "Switching Protocols",
+58.     102: "Processing",
+59.     103: "Early Hints",  # see RFC 8297
+60.     200: "OK",
+61.     201: "Created",
+62.     202: "Accepted",
+63.     203: "Non Authoritative Information",
+64.     204: "No Content",
+65.     205: "Reset Content",
+66.     206: "Partial Content",
+67.     207: "Multi Status",
+68.     208: "Already Reported",  # see RFC 5842
+69.     226: "IM Used",  # see RFC 3229
+70.     300: "Multiple Choices",
+71.     301: "Moved Permanently",
+72.     302: "Found",
+73.     303: "See Other",
+74.     304: "Not Modified",
+75.     305: "Use Proxy",
+76.     306: "Switch Proxy",  # unused
+77.     307: "Temporary Redirect",
+78.     308: "Permanent Redirect",
+79.     400: "Bad Request",
+80.     401: "Unauthorized",
+81.     402: "Payment Required",  # unused
+82.     403: "Forbidden",
+83.     404: "Not Found",
+84.     405: "Method Not Allowed",
+85.     406: "Not Acceptable",
+86.     407: "Proxy Authentication Required",
+87.     408: "Request Timeout",
+88.     409: "Conflict",
+89.     410: "Gone",
+90.     411: "Length Required",
+91.     412: "Precondition Failed",
+92.     413: "Request Entity Too Large",
+93.     414: "Request URI Too Long",
+94.     415: "Unsupported Media Type",
+95.     416: "Requested Range Not Satisfiable",
+96.     417: "Expectation Failed",
+97.     418: "I'm a teapot",  # see RFC 2324
+98.     421: "Misdirected Request",  # see RFC 7540
+99.     422: "Unprocessable Entity",
+100.     423: "Locked",
+101.     424: "Failed Dependency",
+102.     425: "Too Early",  # see RFC 8470
+103.     426: "Upgrade Required",
+104.     428: "Precondition Required",  # see RFC 6585
+105.     429: "Too Many Requests",
+106.     431: "Request Header Fields Too Large",
+107.     449: "Retry With",  # proprietary MS extension
+108.     451: "Unavailable For Legal Reasons",
+109.     500: "Internal Server Error",
+110.     501: "Not Implemented",
+111.     502: "Bad Gateway",
+112.     503: "Service Unavailable",
+113.     504: "Gateway Timeout",
+114.     505: "HTTP Version Not Supported",
+115.     506: "Variant Also Negotiates",  # see RFC 2295
+116.     507: "Insufficient Storage",
+117.     508: "Loop Detected",  # see RFC 5842
+118.     510: "Not Extended",
+119.     511: "Network Authentication Failed",
+120. }
+121. 
+122. 
+123. class COEP(Enum):
+124.     """``Cross-Origin-Embedder-Policy`` header values. Used by
+125.     :attr:`.Response.cross_origin_embedder_policy`.
+126. 
+127.     .. versionchanged:: 3.2
+128.         Added the ``credentialless`` member.
+129. 
+130.     .. versionadded:: 2.0
+131.     """
+132. 
+133.     UNSAFE_NONE = "unsafe-none"
+134.     REQUIRE_CORP = "require-corp"
+135.     CREDENTIALLESS = "credentialless"
+136. 
+137. 
+138. class COOP(Enum):
+139.     """``Cross-Origin-Opener-Policy`` header values. Used by
+140.     :attr:`.Response.cross_origin_opener_policy`.
+141. 
+142.     .. versionchanged:: 3.2
+143.         Added the ``noopener-allow-popups`` member.
+144. 
+145.     .. versionadded:: 2.0
+146.     """
+147. 
+148.     UNSAFE_NONE = "unsafe-none"
+149.     SAME_ORIGIN_ALLOW_POPUPS = "same-origin-allow-popups"
+150.     SAME_ORIGIN = "same-origin"
+151.     NOOPENER_ALLOW_POPUPS = "noopener-allow-popups"
+152. 
+153. 
+154. class CORP(Enum):
+155.     """``Cross-Origin-Resource-Policy`` header values. Used by
+156.     :attr:`.Response.cross_origin_resource_policy`.
+157. 
+158.     .. versionadded:: 3.2
+159.     """
+160. 
+161.     SAME_SITE = "same-site"
+162.     SAME_ORIGIN = "same-origin"
+163.     CROSS_ORIGIN = "cross-origin"
+164. 
+165. 
+166. class SecFetchSite(Enum):
+167.     """``Sec-Fetch-Site`` header values. Used by :attr:`.Request.sec_fetch_site`.
+168. 
+169.     .. versionadded:: 3.2
+170.     """
+171. 
+172.     CROSS_SITE = "cross-site"
+173.     SAME_ORIGIN = "same-origin"
+174.     SAME_SITE = "same-site"
+175.     NONE = "none"
+176. 
+177. 
+178. class SecFetchMode(Enum):
+179.     """``Sec-Fetch-Mode`` header values. Used by :attr:`.Request.sec_fetch_mode`.
+180. 
+181.     .. versionadded:: 3.2
+182.     """
+183. 
+184.     CORS = "cors"
+185.     NAVIGATE = "navigate"
+186.     NO_CORS = "no-cors"
+187.     SAME_ORIGIN = "same-origin"
+188.     WEBSOCKET = "websocket"
+189. 
+190. 
+191. class SecFetchDest(Enum):
+192.     """``Sec-Fetch-Dest`` header values. Used by :attr:`.Request.sec_fetch_dest`.
+193. 
+194.     .. versionadded:: 3.2
+195.     """
+196. 
+197.     AUDIO = "audio"
+198.     AUDIOWORKLET = "audioworklet"
+199.     DOCUMENT = "document"
+200.     EMBED = "embed"
+201.     EMPTY = "empty"
+202.     FENCEDFRAME = "fencedframe"
+203.     FONT = "font"
+204.     FRAME = "frame"
+205.     IFRAME = "iframe"
+206.     IMAGE = "image"
+207.     JSON = "json"
+208.     MANIFEST = "manifest"
+209.     OBJECT = "object"
+210.     PAINTWORKLET = "paintworklet"
+211.     REPORT = "report"
+212.     SCRIPT = "script"
+213.     SERVICEWORKER = "serviceworker"
+214.     SHAREDWORKER = "sharedworker"
+215.     STYLE = "style"
+216.     TRACK = "track"
+217.     VIDEO = "video"
+218.     WEBIDENTITY = "webidentity"
+219.     WORKER = "worker"
+220.     XSLT = "xslt"
+221. 
+222. 
+223. def quote_header_value(value: t.Any, allow_token: bool = True) -> str:
+224.     """Add double quotes around a header value. If the header contains only ASCII token
+225.     characters, it will be returned unchanged. If the header contains ``"`` or ``\\``
+226.     characters, they will be escaped with an additional ``\\`` character.
+227. 
+228.     This is the reverse of :func:`unquote_header_value`.
+229. 
+230.     :param value: The value to quote. Will be converted to a string.
+231.     :param allow_token: Disable to quote the value even if it only has token characters.
+232. 
+233.     .. versionchanged:: 3.0
+234.         Passing bytes is not supported.
+235. 
+236.     .. versionchanged:: 3.0
+237.         The ``extra_chars`` parameter is removed.
+238. 
+239.     .. versionchanged:: 2.3
+240.         The value is quoted if it is the empty string.
+241. 
+242.     .. versionadded:: 0.5
+243.     """
+244.     value_str = str(value)
+245. 
+246.     if not value_str:
+247.         return '""'
+248. 
+249.     if allow_token:
+250.         token_chars = _token_chars
+251. 
+252.         if token_chars.issuperset(value_str):
+253.             return value_str
+254. 
+255.     value_str = value_str.replace("\\", "\\\\").replace('"', '\\"')
+256.     return f'"{value_str}"'
+257. 
+258. 
+259. _unslash_re = re.compile(r"\\(.)", re.A)
+260. 
+261. 
+262. def unquote_header_value(value: str) -> str:
+263.     """Remove double quotes and backslash escapes from a header value.
+264. 
+265.     This is the reverse of :func:`quote_header_value`.
+266. 
+267.     :param value: The header value to unquote.
+268. 
+269.     .. versionchanged:: 3.2
+270.         Removes escape preceding any character.
+271. 
+272.     .. versionchanged:: 3.0
+273.         The ``is_filename`` parameter is removed.
+274.     """
+275.     if len(value) >= 2 and value[0] == value[-1] == '"':
+276.         return _unslash_re.sub(r"\g<1>", value[1:-1])
+277. 
+278.     return value
+279. 
+280. 
+281. def dump_options_header(header: str | None, options: t.Mapping[str, t.Any]) -> str:
+282.     """Produce a header value and ``key=value`` parameters separated by semicolons
+283.     ``;``. For example, the ``Content-Type`` header.
+284. 
+285.     .. code-block:: python
+286. 
+287.         dump_options_header("text/html", {"charset": "UTF-8"})
+288.         'text/html; charset=UTF-8'
+289. 
+290.     This is the reverse of :func:`parse_options_header`.
+291. 
+292.     If a value contains non-token characters, it will be quoted.
+293. 
+294.     If a value is ``None``, the parameter is skipped.
+295. 
+296.     In some keys for some headers, a UTF-8 value can be encoded using a special
+297.     ``key*=UTF-8''value`` form, where ``value`` is percent encoded. This function will
+298.     not produce that format automatically, but if a given key ends with an asterisk
+299.     ``*``, the value is assumed to have that form and will not be quoted further.
+300. 
+301.     :param header: The primary header value.
+302.     :param options: Parameters to encode as ``key=value`` pairs.
+303. 
+304.     .. versionchanged:: 2.3
+305.         Keys with ``None`` values are skipped rather than treated as a bare key.
+306. 
+307.     .. versionchanged:: 2.2.3
+308.         If a key ends with ``*``, its value will not be quoted.
+309.     """
+310.     segments = []
+311. 
+312.     if header is not None:
+313.         segments.append(header)
+314. 
+315.     for key, value in options.items():
+316.         if value is None:
+317.             continue
+318. 
+319.         if key[-1] == "*":
+320.             segments.append(f"{key}={value}")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/sansio/request.py.**
+
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/sansio/request.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import typing as t
+4. from datetime import datetime
+5. from urllib.parse import parse_qsl
+6. 
+7. from ..datastructures import Accept
+8. from ..datastructures import Authorization
+9. from ..datastructures import CharsetAccept
+10. from ..datastructures import ETags
+11. from ..datastructures import Headers
+12. from ..datastructures import HeaderSet
+13. from ..datastructures import IfRange
+14. from ..datastructures import ImmutableList
+15. from ..datastructures import ImmutableMultiDict
+16. from ..datastructures import LanguageAccept
+17. from ..datastructures import MIMEAccept
+18. from ..datastructures import MultiDict
+19. from ..datastructures import Range
+20. from ..datastructures import RequestCacheControl
+21. from ..http import parse_accept_header
+22. from ..http import parse_cache_control_header
+23. from ..http import parse_date
+24. from ..http import parse_etags
+25. from ..http import parse_if_range_header
+26. from ..http import parse_list_header
+27. from ..http import parse_options_header
+28. from ..http import parse_range_header
+29. from ..http import parse_set_header
+30. from ..http import SecFetchDest
+31. from ..http import SecFetchMode
+32. from ..http import SecFetchSite
+33. from ..user_agent import UserAgent
+34. from ..utils import cached_property
+35. from ..utils import header_property
+36. from .http import parse_cookie
+37. from .utils import get_content_length
+38. from .utils import get_current_url
+39. from .utils import get_host
+40. 
+41. 
+42. class Request:
+43.     """Represents the non-IO parts of a HTTP request, including the
+44.     method, URL info, and headers.
+45. 
+46.     This class is not meant for general use. It should only be used when
+47.     implementing WSGI, ASGI, or another HTTP application spec. Werkzeug
+48.     provides a WSGI implementation at :cls:`werkzeug.wrappers.Request`.
+49. 
+50.     :param method: The method the request was made with, such as
+51.         ``GET``.
+52.     :param scheme: The URL scheme of the protocol the request used, such
+53.         as ``https`` or ``wss``.
+54.     :param server: The address of the server. ``(host, port)``,
+55.         ``(path, None)`` for unix sockets, or ``None`` if not known.
+56.     :param root_path: The prefix that the application is mounted under.
+57.         This is prepended to generated URLs, but is not part of route
+58.         matching.
+59.     :param path: The path part of the URL after ``root_path``.
+60.     :param query_string: The part of the URL after the "?".
+61.     :param headers: The headers received with the request.
+62.     :param remote_addr: The address of the client sending the request.
+63. 
+64.     .. versionchanged:: 3.0
+65.         The ``charset``, ``url_charset``, and ``encoding_errors`` attributes
+66.         were removed.
+67. 
+68.     .. versionadded:: 2.0
+69.     """
+70. 
+71.     #: the class to use for `args` and `form`.  The default is an
+72.     #: :class:`~werkzeug.datastructures.ImmutableMultiDict` which supports
+73.     #: multiple values per key. A :class:`~werkzeug.datastructures.ImmutableDict`
+74.     #: is faster but only remembers the last key. It is also
+75.     #: possible to use mutable structures, but this is not recommended.
+76.     #:
+77.     #: .. versionadded:: 0.6
+78.     parameter_storage_class: type[MultiDict[str, t.Any]] = ImmutableMultiDict
+79. 
+80.     #: The type to be used for dict values from the incoming WSGI
+81.     #: environment. (For example for :attr:`cookies`.) By default an
+82.     #: :class:`~werkzeug.datastructures.ImmutableMultiDict` is used.
+83.     #:
+84.     #: .. versionchanged:: 1.0.0
+85.     #:     Changed to ``ImmutableMultiDict`` to support multiple values.
+86.     #:
+87.     #: .. versionadded:: 0.6
+88.     dict_storage_class: type[MultiDict[str, t.Any]] = ImmutableMultiDict
+89. 
+90.     #: the type to be used for list values from the incoming WSGI environment.
+91.     #: By default an :class:`~werkzeug.datastructures.ImmutableList` is used
+92.     #: (for example for :attr:`access_list`).
+93.     #:
+94.     #: .. versionadded:: 0.6
+95.     list_storage_class: type[list[t.Any]] = ImmutableList
+96. 
+97.     user_agent_class: type[UserAgent] = UserAgent
+98.     """The class used and returned by the :attr:`user_agent` property to
+99.     parse the header. Defaults to
+100.     :class:`~werkzeug.user_agent.UserAgent`, which does no parsing. An
+101.     extension can provide a subclass that uses a parser to provide other
+102.     data.
+103. 
+104.     .. versionadded:: 2.0
+105.     """
+106. 
+107.     #: Valid host names when handling requests. By default all hosts are
+108.     #: trusted, which means that whatever the client says the host is
+109.     #: will be accepted.
+110.     #:
+111.     #: Because ``Host`` and ``X-Forwarded-Host`` headers can be set to
+112.     #: any value by a malicious client, it is recommended to either set
+113.     #: this property or implement similar validation in the proxy (if
+114.     #: the application is being run behind one).
+115.     #:
+116.     #: .. versionadded:: 0.9
+117.     trusted_hosts: list[str] | None = None
+118. 
+119.     def __init__(
+120.         self,
+121.         method: str,
+122.         scheme: str,
+123.         server: tuple[str, int | None] | None,
+124.         root_path: str,
+125.         path: str,
+126.         query_string: bytes,
+127.         headers: Headers,
+128.         remote_addr: str | None,
+129.     ) -> None:
+130.         #: The method the request was made with, such as ``GET``.
+131.         self.method = method.upper()
+132.         #: The URL scheme of the protocol the request used, such as
+133.         #: ``https`` or ``wss``.
+134.         self.scheme = scheme
+135.         #: The address of the server. ``(host, port)``, ``(path, None)``
+136.         #: for unix sockets, or ``None`` if not known.
+137.         self.server = server
+138.         #: The prefix that the application is mounted under, without a
+139.         #: trailing slash. :attr:`path` comes after this.
+140.         self.root_path = root_path.rstrip("/")
+141.         #: The path part of the URL after :attr:`root_path`. This is the
+142.         #: path used for routing within the application.
+143.         self.path = "/" + path.lstrip("/")
+144.         #: The part of the URL after the "?". This is the raw value, use
+145.         #: :attr:`args` for the parsed values.
+146.         self.query_string = query_string
+147.         #: The headers received with the request.
+148.         self.headers = headers
+149.         #: The address of the client sending the request.
+150.         self.remote_addr = remote_addr
+151. 
+152.     def __repr__(self) -> str:
+153.         try:
+154.             url = self.url
+155.         except Exception as e:
+156.             url = f"(invalid URL: {e})"
+157. 
+158.         return f"<{type(self).__name__} {url!r} [{self.method}]>"
+159. 
+160.     @cached_property
+161.     def args(self) -> MultiDict[str, str]:
+162.         """The parsed URL parameters (the part in the URL after the question
+163.         mark).
+164. 
+165.         By default an
+166.         :class:`~werkzeug.datastructures.ImmutableMultiDict`
+167.         is returned from this function.  This can be changed by setting
+168.         :attr:`parameter_storage_class` to a different type.  This might
+169.         be necessary if the order of the form data is important.
+170. 
+171.         .. versionchanged:: 2.3
+172.             Invalid bytes remain percent encoded.
+173.         """
+174.         return self.parameter_storage_class(
+175.             parse_qsl(
+176.                 self.query_string.decode(),
+177.                 keep_blank_values=True,
+178.                 errors="werkzeug.url_quote",
+179.             )
+180.         )
+181. 
+182.     @cached_property
+183.     def access_route(self) -> list[str]:
+184.         """If a forwarded header exists this is a list of all ip addresses
+185.         from the client ip to the last proxy server.
+186.         """
+187.         if "X-Forwarded-For" in self.headers:
+188.             return self.list_storage_class(
+189.                 parse_list_header(self.headers["X-Forwarded-For"])
+190.             )
+191.         elif self.remote_addr is not None:
+192.             return self.list_storage_class([self.remote_addr])
+193.         return self.list_storage_class()
+194. 
+195.     @cached_property
+196.     def full_path(self) -> str:
+197.         """Requested path, including the query string."""
+198.         return f"{self.path}?{self.query_string.decode()}"
+199. 
+200.     @property
+201.     def is_secure(self) -> bool:
+202.         """``True`` if the request was made with a secure protocol
+203.         (HTTPS or WSS).
+204.         """
+205.         return self.scheme in {"https", "wss"}
+206. 
+207.     @cached_property
+208.     def url(self) -> str:
+209.         """The full request URL with the scheme, host, root path, path,
+210.         and query string."""
+211.         return get_current_url(
+212.             self.scheme, self.host, self.root_path, self.path, self.query_string
+213.         )
+214. 
+215.     @cached_property
+216.     def base_url(self) -> str:
+217.         """Like :attr:`url` but without the query string."""
+218.         return get_current_url(self.scheme, self.host, self.root_path, self.path)
+219. 
+220.     @cached_property
+221.     def root_url(self) -> str:
+222.         """The request URL scheme, host, and root path. This is the root
+223.         that the application is accessed from.
+224.         """
+225.         return get_current_url(self.scheme, self.host, self.root_path)
+226. 
+227.     @cached_property
+228.     def host_url(self) -> str:
+229.         """The request URL scheme and host only."""
+230.         return get_current_url(self.scheme, self.host)
+231. 
+232.     @cached_property
+233.     def host(self) -> str:
+234.         """The host name the request was made to, including the port if
+235.         it's non-standard. Validated with :attr:`trusted_hosts`.
+236. 
+237.         See :func:`.get_host` for a detailed explanation.
+238.         """
+239.         return get_host(
+240.             self.scheme, self.headers.get("host"), self.server, self.trusted_hosts
+241.         )
+242. 
+243.     @cached_property
+244.     def cookies(self) -> ImmutableMultiDict[str, str]:
+245.         """A :class:`dict` with the contents of all cookies transmitted with
+246.         the request."""
+247.         wsgi_combined_cookie = ";".join(self.headers.getlist("Cookie"))
+248.         return parse_cookie(  # type: ignore
+249.             wsgi_combined_cookie, cls=self.dict_storage_class
+250.         )
+251. 
+252.     # Common Descriptors
+253. 
+254.     content_type = header_property[str](
+255.         "Content-Type",
+256.         doc="""The Content-Type entity-header field indicates the media
+257.         type of the entity-body sent to the recipient or, in the case of
+258.         the HEAD method, the media type that would have been sent had
+259.         the request been a GET.""",
+260.         read_only=True,
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_0f5dfad7.txt.**
+
+/tmp/prompt_0f5dfad7.txt (lines 1-220)
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/werkzeug
+7. - Local repo: /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo  (read & edit files here)
+8. - Docker container: bugbash-57527dad  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Content-Length header with plus sign is now accepted instead of rejected
+12. 
+13. Hi, I recently upgraded werkzeug to the latest dev version and I'm seeing strange behavior with how my app handles incoming requests.
+14. 
+15. I have a middleware that validates incoming requests and I noticed that requests with a `Content-Length` header value like `+123` are now being treated as having a content length of 123 bytes. Previously (in the stable release), these would be treated as having a content length of 0, which is what I'd expect since `+123` doesn't look like a normal content length value.
+16. 
+17. This is causing issues in my upload validation pipeline because we're now accepting requests that should be rejected. Our downstream processing reads exactly `content_length` bytes and when it used to get 0 for these malformed headers, it would just skip processing. Now it tries to read 123 bytes and things get weird.
+18. 
+19. I'm running Python 3.12 on Ubuntu 22.04. I installed from the main branch.
+20. 
+21. I wonder if maybe a dependency update changed how numbers are parsed? Or maybe there was some kind of internationalization change that relaxed the number format validation? It almost feels like the number parsing got more lenient than it should be for HTTP headers.
+22. 
+23. I know the HTTP spec says Content-Length should be just digits, no sign prefix. So accepting `+123` seems wrong to me. Could this be related to some Python version difference in how `int()` works? I remember there were some changes around that in recent Python releases.
+24. 
+25. Anyway, this is a regression from the previous stable release. Malformed Content-Length values with a leading `+` should be rejected, not silently accepted.
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-57527dad bash -c "cd /repo && pip install -e ."
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-57527dad bash -c "cd /repo && python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-57527dad bash -c "cd /repo && python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/_internal.py.**
+
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/_internal.py (lines 1-220)
+
+<details>
+<summary>213 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import logging
+4. import re
+5. import sys
+6. import typing as t
+7. from datetime import datetime
+8. from datetime import timezone
+9. 
+10. if t.TYPE_CHECKING:
+11.     from _typeshed.wsgi import WSGIEnvironment
+12. 
+13.     from .wrappers.request import Request
+14. 
+15. _logger: logging.Logger | None = None
+16. 
+17. 
+18. class _Missing:
+19.     def __repr__(self) -> str:
+20.         return "no value"
+21. 
+22.     def __reduce__(self) -> str:
+23.         return "_missing"
+24. 
+25. 
+26. _missing = _Missing()
+27. 
+28. 
+29. def _wsgi_decoding_dance(s: str) -> str:
+30.     return s.encode("latin1").decode(errors="replace")
+31. 
+32. 
+33. def _wsgi_encoding_dance(s: str) -> str:
+34.     return s.encode().decode("latin1")
+35. 
+36. 
+37. def _get_environ(obj: WSGIEnvironment | Request) -> WSGIEnvironment:
+38.     env = getattr(obj, "environ", obj)
+39.     assert isinstance(env, dict), (
+40.         f"{type(obj).__name__!r} is not a WSGI environment (has to be a dict)"
+41.     )
+42.     return env
+43. 
+44. 
+45. def _has_level_handler(logger: logging.Logger) -> bool:
+46.     """Check if there is a handler in the logging chain that will handle
+47.     the given logger's effective level.
+48.     """
+49.     level = logger.getEffectiveLevel()
+50.     current = logger
+51. 
+52.     while current:
+53.         if any(handler.level <= level for handler in current.handlers):
+54.             return True
+55. 
+56.         if not current.propagate:
+57.             break
+58. 
+59.         current = current.parent  # type: ignore
+60. 
+61.     return False
+62. 
+63. 
+64. class _ColorStreamHandler(logging.StreamHandler):  # type: ignore[type-arg]
+65.     """On Windows, wrap stream with Colorama for ANSI style support."""
+66. 
+67.     def __init__(self) -> None:
+68.         try:
+69.             import colorama
+70.         except ImportError:
+71.             stream = None
+72.         else:
+73.             stream = colorama.AnsiToWin32(sys.stderr)
+74. 
+75.         super().__init__(stream)
+76. 
+77. 
+78. def _log(type: str, message: str, *args: t.Any, **kwargs: t.Any) -> None:
+79.     """Log a message to the 'werkzeug' logger.
+80. 
+81.     The logger is created the first time it is needed. If there is no
+82.     level set, it is set to :data:`logging.INFO`. If there is no handler
+83.     for the logger's effective level, a :class:`logging.StreamHandler`
+84.     is added.
+85.     """
+86.     global _logger
+87. 
+88.     if _logger is None:
+89.         _logger = logging.getLogger("werkzeug")
+90. 
+91.         if _logger.level == logging.NOTSET:
+92.             _logger.setLevel(logging.INFO)
+93. 
+94.         if not _has_level_handler(_logger):
+95.             _logger.addHandler(_ColorStreamHandler())
+96. 
+97.     getattr(_logger, type)(message.rstrip(), *args, **kwargs)
+98. 
+99. 
+100. @t.overload
+101. def _dt_as_utc(dt: None) -> None: ...
+102. 
+103. 
+104. @t.overload
+105. def _dt_as_utc(dt: datetime) -> datetime: ...
+106. 
+107. 
+108. def _dt_as_utc(dt: datetime | None) -> datetime | None:
+109.     if dt is None:
+110.         return dt
+111. 
+112.     if dt.tzinfo is None:
+113.         return dt.replace(tzinfo=timezone.utc)
+114.     elif dt.tzinfo != timezone.utc:
+115.         return dt.astimezone(timezone.utc)
+116. 
+117.     return dt
+118. 
+119. 
+120. _TAccessorValue = t.TypeVar("_TAccessorValue")
+121. 
+122. 
+123. class _DictAccessorProperty(t.Generic[_TAccessorValue]):
+124.     """Baseclass for `environ_property` and `header_property`."""
+125. 
+126.     read_only = False
+127. 
+128.     def __init__(
+129.         self,
+130.         name: str,
+131.         default: _TAccessorValue | None = None,
+132.         load_func: t.Callable[[str], _TAccessorValue] | None = None,
+133.         dump_func: t.Callable[[_TAccessorValue], str] | None = None,
+134.         read_only: bool | None = None,
+135.         doc: str | None = None,
+136.     ) -> None:
+137.         self.name = name
+138.         self.default = default
+139.         self.load_func = load_func
+140.         self.dump_func = dump_func
+141.         if read_only is not None:
+142.             self.read_only = read_only
+143.         self.__doc__ = doc
+144. 
+145.     def lookup(self, instance: t.Any) -> t.MutableMapping[str, t.Any]:
+146.         raise NotImplementedError
+147. 
+148.     @t.overload
+149.     def __get__(
+150.         self, instance: None, owner: type
+151.     ) -> _DictAccessorProperty[_TAccessorValue]: ...
+152. 
+153.     @t.overload
+154.     def __get__(self, instance: t.Any, owner: type) -> _TAccessorValue: ...
+155. 
+156.     def __get__(
+157.         self, instance: t.Any | None, owner: type
+158.     ) -> _TAccessorValue | _DictAccessorProperty[_TAccessorValue]:
+159.         if instance is None:
+160.             return self
+161. 
+162.         storage = self.lookup(instance)
+163. 
+164.         if self.name not in storage:
+165.             return self.default  # type: ignore
+166. 
+167.         value = storage[self.name]
+168. 
+169.         if self.load_func is not None:
+170.             try:
+171.                 return self.load_func(value)
+172.             except (ValueError, TypeError):
+173.                 return self.default  # type: ignore
+174. 
+175.         return value  # type: ignore
+176. 
+177.     def __set__(self, instance: t.Any, value: _TAccessorValue) -> None:
+178.         if self.read_only:
+179.             raise AttributeError("read only property")
+180. 
+181.         if self.dump_func is not None:
+182.             self.lookup(instance)[self.name] = self.dump_func(value)
+183.         else:
+184.             self.lookup(instance)[self.name] = value
+185. 
+186.     def __delete__(self, instance: t.Any) -> None:
+187.         if self.read_only:
+188.             raise AttributeError("read only property")
+189. 
+190.         self.lookup(instance).pop(self.name, None)
+191. 
+192.     def __repr__(self) -> str:
+193.         return f"<{type(self).__name__} {self.name}>"
+194. 
+195. 
+196. _plain_int_re = re.compile(r"[+-]?\d+", re.ASCII)
+197. 
+198. 
+199. def _plain_int(value: str) -> int:
+200.     """Parse an int only if it is only ASCII digits with an optional sign.
+201. 
+202.     This disallows ``_`` and non-ASCII digits, which are accepted by ``int`` but
+203.     are not allowed in protocol and header values. Both ``+`` and ``-`` signs
+204.     are accepted to support signed integer formats.
+205. 
+206.     Any leading or trailing whitespace is stripped.
+207.     """
+208.     value = value.strip()
+209.     if _plain_int_re.fullmatch(value) is None:
+210.         raise ValueError
+211. 
+212.     return int(value)
+213.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/sansio/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/sansio/utils.py (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import re
+4. import typing as t
+5. from urllib.parse import quote
+6. 
+7. from .._internal import _plain_int
+8. from ..exceptions import SecurityError
+9. from ..http import parse_set_header
+10. from ..urls import uri_to_iri
+11. 
+12. _host_re = re.compile(
+13.     r"""
+14.     (
+15.         [a-z0-9.-]+  # domain or ipv4
+16.     |
+17.         \[[a-f0-9]*:[a-f0-9.:]+]  # ipv6
+18.     )
+19.     (?::[0-9]+)?  # optional port
+20.     """,
+21.     flags=re.ASCII | re.IGNORECASE | re.VERBOSE,
+22. )
+23. 
+24. 
+25. def host_is_trusted(
+26.     hostname: str | None, trusted_list: t.Collection[str] | None = None
+27. ) -> bool:
+28.     """Perform some checks on a ``Host`` header ``host:port``. The host must be
+29.     made up of valid characters, but this does not check validity beyond that.
+30.     If a list of trusted domains is given, the domain must match one.
+31. 
+32.     :param hostname: The ``Host`` header ``host:port`` to check.
+33.     :param trusted_list: A list of trusted domains to match. These should
+34.         already be IDNA encoded, but will be encoded if needed. The port is
+35.         ignored for this check. If a name starts with a dot it will match as a
+36.         suffix, accepting all subdomains. If empty or ``None``, all domains are
+37.         allowed.
+38. 
+39.     .. versionchanged:: 3.2
+40.         The value's characters are validated.
+41. 
+42.     .. versionchanged:: 3.2
+43.         ``trusted_list`` defaults to ``None``.
+44. 
+45.     .. versionadded:: 0.9
+46.     """
+47.     if not hostname:
+48.         return False
+49. 
+50.     if _host_re.fullmatch(hostname) is None:
+51.         return False
+52. 
+53.     hostname = hostname.partition(":")[0]
+54. 
+55.     if not trusted_list:
+56.         return True
+57. 
+58.     if isinstance(trusted_list, str):
+59.         trusted_list = [trusted_list]
+60. 
+61.     for ref in trusted_list:
+62.         if ref.startswith("."):
+63.             ref = ref[1:]
+64.             suffix_match = True
+65.         else:
+66.             suffix_match = False
+67. 
+68.         try:
+69.             ref = ref.partition(":")[0].encode("idna").decode("ascii")
+70.         except UnicodeEncodeError:
+71.             return False
+72. 
+73.         if ref == hostname or (suffix_match and hostname.endswith(f".{ref}")):
+74.             return True
+75. 
+76.     return False
+77. 
+78. 
+79. def get_host(
+80.     scheme: str,
+81.     host_header: str | None,
+82.     server: tuple[str, int | None] | None = None,
+83.     trusted_hosts: t.Collection[str] | None = None,
+84. ) -> str:
+85.     """Get and validate a request's ``host:port`` based on the given values.
+86. 
+87.     The ``Host`` header sent by the client is preferred. Otherwise, the server's
+88.     configured address is used. The port is omitted if it matches the standard
+89.     HTTP or HTTPS ports.
+90. 
+91.     The value is passed through :func:`host_is_trusted`. The host must be made
+92.     up of valid characters, but this does not check validity beyond that. If a
+93.     list of trusted domains is given, the domain must match one.
+94. 
+95.     If the host header is not available, such as for HTTP/0.9 and 1.0, or it has
+96.     invalid characters, the empty string is returned. Subdomain and host
+97.     routing, and external URL building, will not work in these cases.
+98. 
+99.     :param scheme: The protocol of the request. Used to omit the standard ports
+100.         80 and 443.
+101.     :param host_header: The ``Host`` header value.
+102.     :param server: The server's configured address ``(host, port)``. The server
+103.         may be using a Unix socket and give ``(path, None)``; this is ignored as
+104.         it would not produce a useful host value.
+105.     :param trusted_hosts: A list of trusted domains to match. These should
+106.         already be IDNA encoded, but will be encoded if needed. The port is
+107.         ignored for this check. If a name starts with a dot it will match as a
+108.         suffix, accepting all subdomains. If empty or ``None``, all domains are
+109.         allowed.
+110. 
+111.     :return: Host, with port if necessary.
+112.     :raise .SecurityError: If the host is not trusted.
+113. 
+114.     .. versionchanged:: 3.1.8
+115.         The empty string is again returned if no host header value is available,
+116.         or if the characters are invalid.
+117. 
+118.     .. versionchanged:: 3.1.7
+119.         The characters of the host value are validated. The empty string is no
+120.         longer allowed if no header value is available.
+121. 
+122.     .. versionchanged:: 3.2
+123.         When using the server address, Unix sockets are ignored.
+124. 
+125.     .. versionchanged:: 3.1.3
+126.         If ``SERVER_NAME`` is IPv6, it is wrapped in ``[]``.
+127.     """
+128.     if host_header is not None:
+129.         host = host_header
+130.     # The port server[1] will be None for a Unix socket. Ignore in that case.
+131.     elif server is not None and server[1] is not None:
+132.         host = server[0]
+133. 
+134.         # If SERVER_NAME is IPv6, wrap it in [] to match Host header.
+135.         # Check for : because domain or IPv4 can't have that.
+136.         if ":" in host and host[0] != "[":
+137.             host = f"[{host}]"
+138. 
+139.         host = f"{host}:{server[1]}"
+140.     else:
+141.         # Pass through empty host from HTTP/0.9 and 1.0.
+142.         return ""
+143. 
+144.     if scheme in {"http", "ws"}:
+145.         host = host.removesuffix(":80")
+146.     elif scheme in {"https", "wss"}:
+147.         host = host.removesuffix(":443")
+148. 
+149.     if not host_is_trusted(host, trusted_hosts):
+150.         if trusted_hosts:
+151.             raise SecurityError(f"Host {host!r} is not trusted.")
+152. 
+153.         # Invalid characters, treat as empty.
+154.         return ""
+155. 
+156.     return host
+157. 
+158. 
+159. def get_current_url(
+160.     scheme: str,
+161.     host: str,
+162.     root_path: str | None = None,
+163.     path: str | None = None,
+164.     query_string: bytes | None = None,
+165. ) -> str:
+166.     """Recreate the URL for a request. If an optional part isn't
+167.     provided, it and subsequent parts are not included in the URL.
+168. 
+169.     The URL is an IRI, not a URI, so it may contain Unicode characters.
+170.     Use :func:`~werkzeug.urls.iri_to_uri` to convert it to ASCII.
+171. 
+172.     :param scheme: The protocol the request used, like ``"https"``.
+173.     :param host: The host the request was made to. See :func:`get_host`.
+174.     :param root_path: Prefix that the application is mounted under. This
+175.         is prepended to ``path``.
+176.     :param path: The path part of the URL after ``root_path``.
+177.     :param query_string: The portion of the URL after the "?".
+178.     """
+179.     url = [scheme, "://", host]
+180. 
+181.     if root_path is None:
+182.         url.append("/")
+183.         return uri_to_iri("".join(url))
+184. 
+185.     # safe = https://url.spec.whatwg.org/#url-path-segment-string
+186.     # as well as percent for things that are already quoted
+187.     url.append(quote(root_path.rstrip("/"), safe="!$&'()*+,/:;=@%"))
+188.     url.append("/")
+189. 
+190.     if path is None:
+191.         return uri_to_iri("".join(url))
+192. 
+193.     url.append(quote(path.lstrip("/"), safe="!$&'()*+,/:;=@%"))
+194. 
+195.     if query_string:
+196.         url.append("?")
+197.         url.append(quote(query_string, safe="!$&'()*+,/:;=?@%"))
+198. 
+199.     return uri_to_iri("".join(url))
+200. 
+201. 
+202. def get_content_length(
+203.     http_content_length: str | None = None,
+204.     http_transfer_encoding: str | None = None,
+205. ) -> int | None:
+206.     """Return the ``Content-Length`` header value as an int. If the header is not given
+207.     or the ``Transfer-Encoding`` header is ``chunked``, ``None`` is returned to indicate
+208.     a streaming request. If the value is not an integer, or negative, 0 is returned.
+209. 
+210.     :param http_content_length: The Content-Length HTTP header.
+211.     :param http_transfer_encoding: The Transfer-Encoding HTTP header.
+212. 
+213.     .. versionadded:: 2.2
+214.     """
+215.     if (
+216.         http_transfer_encoding is not None
+217.         and "chunked" in parse_set_header(http_transfer_encoding)
+218.     ) or http_content_length is None:
+219.         return None
+220.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_plain_int\\(",
+  "path": "/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>10 lines</summary>
+
+```
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:                begin = _plain_int(item)
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:                begin = _plain_int(begin_str)
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:                    end = _plain_int(end_str) + 1
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:            length = _plain_int(length_str)
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:        start = _plain_int(start_str)
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py:        stop = _plain_int(stop_str) + 1
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/_internal.py:def _plain_int(value: str) -> int:
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/sansio/utils.py:        return max(0, _plain_int(http_content_length))
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/datastructures/file_storage.py:                return _plain_int(self.headers["content-length"])
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/formparser.py:            content_length = _plain_int(event.headers["content-length"])
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 40s</sub>
+
+### ✅ `bash`
+
+**Run baseline targeted tests in container**
+
+$ cd /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo && docker run --rm -v "$(pwd):/repo" -w /repo "$DEPS_IMAGE" python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] -xvs
+
+```
+docker: invalid reference format
+
+Run 'docker run --help' for more information
+<exited with exit code 125>
+```
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### 💬 Copilot
+
+I found the regression source: a shared integer parser was recently loosened to allow signed values in HTTP headers. I’m tightening that back to the spec-safe behavior now.
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py (lines 720-980)
+
+<details>
+<summary>261 lines</summary>
+
+```
+720. 
+721.     .. versionchanged:: 2.3
+722.         Parse according to RFC 9110. Items with invalid ``q`` values are skipped.
+723.     """
+724.     if cls is None:
+725.         cls = t.cast(type[_TAnyAccept], ds.Accept)
+726. 
+727.     if not value:
+728.         return cls(None)
+729. 
+730.     result = []
+731. 
+732.     for item in parse_list_header(value):
+733.         item, options = parse_options_header(item)
+734. 
+735.         if "q" in options:
+736.             # pop q, remaining options are reconstructed
+737.             q_str = options.pop("q").strip()
+738. 
+739.             if _q_value_re.fullmatch(q_str) is None:
+740.                 # ignore an invalid q
+741.                 continue
+742. 
+743.             q = float(q_str)
+744. 
+745.             if q < 0 or q > 1:
+746.                 # ignore an invalid q
+747.                 continue
+748.         else:
+749.             q = 1
+750. 
+751.         if options:
+752.             # reconstruct the media type with any options
+753.             item = dump_options_header(item, options)
+754. 
+755.         result.append((item, q))
+756. 
+757.     return cls(result)
+758. 
+759. 
+760. _TAnyCC = t.TypeVar("_TAnyCC", bound="ds.cache_control._CacheControl")
+761. 
+762. 
+763. @t.overload
+764. def parse_cache_control_header(
+765.     value: str | None,
+766.     on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+767. ) -> ds.RequestCacheControl: ...
+768. 
+769. 
+770. @t.overload
+771. def parse_cache_control_header(
+772.     value: str | None,
+773.     on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+774.     cls: type[_TAnyCC] = ...,
+775. ) -> _TAnyCC: ...
+776. 
+777. 
+778. def parse_cache_control_header(
+779.     value: str | None,
+780.     on_update: t.Callable[[ds.cache_control._CacheControl], None] | None = None,
+781.     cls: type[_TAnyCC] | None = None,
+782. ) -> _TAnyCC:
+783.     """Parse a cache control header.  The RFC differs between response and
+784.     request cache control, this method does not.  It's your responsibility
+785.     to not use the wrong control statements.
+786. 
+787.     .. versionadded:: 0.5
+788.        The `cls` was added.  If not specified an immutable
+789.        :class:`~werkzeug.datastructures.RequestCacheControl` is returned.
+790. 
+791.     :param value: a cache control header to be parsed.
+792.     :param on_update: an optional callable that is called every time a value
+793.                       on the :class:`~werkzeug.datastructures.CacheControl`
+794.                       object is changed.
+795.     :param cls: the class for the returned object.  By default
+796.                 :class:`~werkzeug.datastructures.RequestCacheControl` is used.
+797.     :return: a `cls` object.
+798.     """
+799.     if cls is None:
+800.         cls = t.cast("type[_TAnyCC]", ds.RequestCacheControl)
+801. 
+802.     if not value:
+803.         return cls((), on_update)
+804. 
+805.     return cls(parse_dict_header(value), on_update)
+806. 
+807. 
+808. _TAnyCSP = t.TypeVar("_TAnyCSP", bound="ds.ContentSecurityPolicy")
+809. 
+810. 
+811. @t.overload
+812. def parse_csp_header(
+813.     value: str | None,
+814.     on_update: t.Callable[[ds.ContentSecurityPolicy], None] | None = None,
+815. ) -> ds.ContentSecurityPolicy: ...
+816. 
+817. 
+818. @t.overload
+819. def parse_csp_header(
+820.     value: str | None,
+821.     on_update: t.Callable[[ds.ContentSecurityPolicy], None] | None = None,
+822.     cls: type[_TAnyCSP] = ...,
+823. ) -> _TAnyCSP: ...
+824. 
+825. 
+826. def parse_csp_header(
+827.     value: str | None,
+828.     on_update: t.Callable[[ds.ContentSecurityPolicy], None] | None = None,
+829.     cls: type[_TAnyCSP] | None = None,
+830. ) -> _TAnyCSP:
+831.     """Parse a Content Security Policy header.
+832. 
+833.     .. versionadded:: 1.0.0
+834.        Support for Content Security Policy headers was added.
+835. 
+836.     :param value: a csp header to be parsed.
+837.     :param on_update: an optional callable that is called every time a value
+838.                       on the object is changed.
+839.     :param cls: the class for the returned object.  By default
+840.                 :class:`~werkzeug.datastructures.ContentSecurityPolicy` is used.
+841.     :return: a `cls` object.
+842.     """
+843.     if cls is None:
+844.         cls = t.cast("type[_TAnyCSP]", ds.ContentSecurityPolicy)
+845. 
+846.     if value is None:
+847.         return cls((), on_update)
+848. 
+849.     items = []
+850. 
+851.     for policy in value.split(";"):
+852.         policy = policy.strip()
+853. 
+854.         # Ignore badly formatted policies (no space)
+855.         if " " in policy:
+856.             directive, value = policy.strip().split(" ", 1)
+857.             items.append((directive.strip(), value.strip()))
+858. 
+859.     return cls(items, on_update)
+860. 
+861. 
+862. def parse_set_header(
+863.     value: str | None,
+864.     on_update: t.Callable[[ds.HeaderSet], None] | None = None,
+865. ) -> ds.HeaderSet:
+866.     """Parse a set-like header and return a
+867.     :class:`~werkzeug.datastructures.HeaderSet` object:
+868. 
+869.     >>> hs = parse_set_header('token, "quoted value"')
+870. 
+871.     The return value is an object that treats the items case-insensitively
+872.     and keeps the order of the items:
+873. 
+874.     >>> 'TOKEN' in hs
+875.     True
+876.     >>> hs.index('quoted value')
+877.     1
+878.     >>> hs
+879.     HeaderSet(['token', 'quoted value'])
+880. 
+881.     To create a header from the :class:`HeaderSet` again, use the
+882.     :func:`dump_header` function.
+883. 
+884.     :param value: a set header to be parsed.
+885.     :param on_update: an optional callable that is called every time a
+886.                       value on the :class:`~werkzeug.datastructures.HeaderSet`
+887.                       object is changed.
+888.     :return: a :class:`~werkzeug.datastructures.HeaderSet`
+889.     """
+890.     if not value:
+891.         return ds.HeaderSet(None, on_update)
+892.     return ds.HeaderSet(parse_list_header(value), on_update)
+893. 
+894. 
+895. def parse_if_range_header(value: str | None) -> ds.IfRange:
+896.     """Parses an if-range header which can be an etag or a date.  Returns
+897.     a :class:`~werkzeug.datastructures.IfRange` object.
+898. 
+899.     .. versionchanged:: 2.0
+900.         If the value represents a datetime, it is timezone-aware.
+901. 
+902.     .. versionadded:: 0.7
+903.     """
+904.     if not value:
+905.         return ds.IfRange()
+906.     date = parse_date(value)
+907.     if date is not None:
+908.         return ds.IfRange(date=date)
+909.     # drop weakness information
+910.     return ds.IfRange(unquote_etag(value)[0])
+911. 
+912. 
+913. def parse_range_header(
+914.     value: str | None, make_inclusive: bool = True
+915. ) -> ds.Range | None:
+916.     """Parses a range header into a :class:`~werkzeug.datastructures.Range`
+917.     object.  If the header is missing or malformed `None` is returned.
+918.     `ranges` is a list of ``(start, stop)`` tuples where the ranges are
+919.     non-inclusive.
+920. 
+921.     .. versionadded:: 0.7
+922.     """
+923.     if not value or "=" not in value:
+924.         return None
+925. 
+926.     ranges = []
+927.     last_end = 0
+928.     units, rng = value.split("=", 1)
+929.     units = units.strip().lower()
+930. 
+931.     for item in rng.split(","):
+932.         item = item.strip()
+933.         if "-" not in item:
+934.             return None
+935.         if item.startswith("-"):
+936.             if last_end < 0:
+937.                 return None
+938.             try:
+939.                 begin = _plain_int(item)
+940.             except ValueError:
+941.                 return None
+942.             end = None
+943.             last_end = -1
+944.         elif "-" in item:
+945.             begin_str, end_str = item.split("-", 1)
+946.             begin_str = begin_str.strip()
+947.             end_str = end_str.strip()
+948. 
+949.             try:
+950.                 begin = _plain_int(begin_str)
+951.             except ValueError:
+952.                 return None
+953. 
+954.             if begin < last_end or last_end < 0:
+955.                 return None
+956.             if end_str:
+957.                 try:
+958.                     end = _plain_int(end_str) + 1
+959.                 except ValueError:
+960.                     return None
+961. 
+962.                 if begin >= end:
+963.                     return None
+964.             else:
+965.                 end = None
+966.             last_end = end if end is not None else -1
+967.         ranges.append((begin, end))
+968. 
+969.     return ds.Range(units, ranges)
+970. 
+971. 
+972. def parse_content_range_header(
+973.     value: str | None,
+974.     on_update: t.Callable[[ds.ContentRange], None] | None = None,
+975. ) -> ds.ContentRange | None:
+976.     """Parses a range header into a
+977.     :class:`~werkzeug.datastructures.ContentRange` object or `None` if
+978.     parsing is not possible.
+979. 
+980.     .. versionadded:: 0.7
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/sansio/utils.py.**
+
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/sansio/utils.py (lines 200-260)
+
+<details>
+<summary>26 lines</summary>
+
+```
+200. 
+201. 
+202. def get_content_length(
+203.     http_content_length: str | None = None,
+204.     http_transfer_encoding: str | None = None,
+205. ) -> int | None:
+206.     """Return the ``Content-Length`` header value as an int. If the header is not given
+207.     or the ``Transfer-Encoding`` header is ``chunked``, ``None`` is returned to indicate
+208.     a streaming request. If the value is not an integer, or negative, 0 is returned.
+209. 
+210.     :param http_content_length: The Content-Length HTTP header.
+211.     :param http_transfer_encoding: The Transfer-Encoding HTTP header.
+212. 
+213.     .. versionadded:: 2.2
+214.     """
+215.     if (
+216.         http_transfer_encoding is not None
+217.         and "chunked" in parse_set_header(http_transfer_encoding)
+218.     ) or http_content_length is None:
+219.         return None
+220. 
+221.     try:
+222.         return max(0, _plain_int(http_content_length))
+223.     except ValueError:
+224.         return 0
+225.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `bash`
+
+**Check container environment**
+
+$ cd /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo && echo "DEPS_IMAGE=${DEPS_IMAGE:-<unset>}" && docker ps --format '{{.Names}}' | sed -n '1,20p'
+
+<details>
+<summary>6 lines</summary>
+
+```
+DEPS_IMAGE=<unset>
+bugbash-1b331a88
+bugbash-15bcea82
+bugbash-c66d83b9
+bugbash-57527dad
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py.**
+
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/http.py (lines 980-1080)
+
+<details>
+<summary>101 lines</summary>
+
+```
+980.     .. versionadded:: 0.7
+981. 
+982.     :param value: a content range header to be parsed.
+983.     :param on_update: an optional callable that is called every time a value
+984.                       on the :class:`~werkzeug.datastructures.ContentRange`
+985.                       object is changed.
+986.     """
+987.     if value is None:
+988.         return None
+989.     try:
+990.         units, rangedef = (value or "").strip().split(None, 1)
+991.     except ValueError:
+992.         return None
+993. 
+994.     if "/" not in rangedef:
+995.         return None
+996.     rng, length_str = rangedef.split("/", 1)
+997.     if length_str == "*":
+998.         length = None
+999.     else:
+1000.         try:
+1001.             length = _plain_int(length_str)
+1002.         except ValueError:
+1003.             return None
+1004. 
+1005.     if rng == "*":
+1006.         if not is_byte_range_valid(None, None, length):
+1007.             return None
+1008. 
+1009.         return ds.ContentRange(units, None, None, length, on_update=on_update)
+1010.     elif "-" not in rng:
+1011.         return None
+1012. 
+1013.     start_str, stop_str = rng.split("-", 1)
+1014.     try:
+1015.         start = _plain_int(start_str)
+1016.         stop = _plain_int(stop_str) + 1
+1017.     except ValueError:
+1018.         return None
+1019. 
+1020.     if is_byte_range_valid(start, stop, length):
+1021.         return ds.ContentRange(units, start, stop, length, on_update=on_update)
+1022. 
+1023.     return None
+1024. 
+1025. 
+1026. def quote_etag(etag: str, weak: bool = False) -> str:
+1027.     """Quote an etag.
+1028. 
+1029.     :param etag: the etag to quote.
+1030.     :param weak: set to `True` to tag it "weak".
+1031.     """
+1032.     if '"' in etag:
+1033.         raise ValueError("invalid etag")
+1034.     etag = f'"{etag}"'
+1035.     if weak:
+1036.         etag = f"W/{etag}"
+1037.     return etag
+1038. 
+1039. 
+1040. @t.overload
+1041. def unquote_etag(etag: str) -> tuple[str, bool]: ...
+1042. @t.overload
+1043. def unquote_etag(etag: None) -> tuple[None, None]: ...
+1044. def unquote_etag(
+1045.     etag: str | None,
+1046. ) -> tuple[str, bool] | tuple[None, None]:
+1047.     """Unquote a single etag:
+1048. 
+1049.     >>> unquote_etag('W/"bar"')
+1050.     ('bar', True)
+1051.     >>> unquote_etag('"bar"')
+1052.     ('bar', False)
+1053. 
+1054.     :param etag: the etag identifier to unquote.
+1055.     :return: a ``(etag, weak)`` tuple.
+1056.     """
+1057.     if not etag:
+1058.         return None, None
+1059.     etag = etag.strip()
+1060.     weak = False
+1061.     if etag.startswith(("W/", "w/")):
+1062.         weak = True
+1063.         etag = etag[2:]
+1064.     if etag[:1] == etag[-1:] == '"':
+1065.         etag = etag[1:-1]
+1066.     return etag, weak
+1067. 
+1068. 
+1069. def parse_etags(value: str | None) -> ds.ETags:
+1070.     """Parse an etag header.
+1071. 
+1072.     :param value: the tag header to parse
+1073.     :return: an :class:`~werkzeug.datastructures.ETags` object.
+1074.     """
+1075.     if not value:
+1076.         return ds.ETags()
+1077.     strong = []
+1078.     weak = []
+1079.     end = len(value)
+1080.     pos = 0
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 10s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "versionchanged:: 3\\.[0-9].*_plain_int|plain int|signed integer",
+  "path": "/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/_internal.py:    are accepted to support signed integer formats.
+```
+
+
+---
+
+<sub>⏱️ 1m 29s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/_internal.py\n@@\n-_plain_int_re = re.compile(r\"[+-]?\\d+\", re.ASCII)\n+_plain_int_re = re.compile(r\"-?\\d+\", re.ASCII)\n@@\n def _plain_int(value: str) -> int:\n-    \"\"\"Parse an int only if it is only ASCII digits with an optional sign.\n+    \"\"\"Parse an int only if it is only ASCII digits with an optional ``-``.\n \n-    This disallows ``_`` and non-ASCII digits, which are accepted by ``int`` but\n-    are not allowed in protocol and header values. Both ``+`` and ``-`` signs\n-    are accepted to support signed integer formats.\n+    This disallows ``+``, ``_``, and non-ASCII digits, which are accepted by\n+    ``int`` but are not allowed in protocol and header values. A leading ``-``\n+    is accepted to support signed integer formats such as range offsets.\n \n     Any leading or trailing whitespace is stripped.\n     \"\"\"\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo/src/werkzeug/_internal.py
+```
+
+
+---
+
+<sub>⏱️ 1m 43s</sub>
+
+### 💬 Copilot
+
+The parser change is in place; I’m running the request and HTTP checks against the container now.
+
+---
+
+<sub>⏱️ 1m 47s</sub>
+
+### ✅ `bash`
+
+**Run request and HTTP tests in container**
+
+$ cd /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo && docker exec bugbash-57527dad bash -lc 'cd /repo && python3 -m pip install -q -e . && python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] tests/sansio/test_request.py tests/test_http.py -q'
+
+```
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+........................................................................ [ 51%]
+...................................................................      [100%]
+139 passed in 0.40s
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 2m 0s</sub>
+
+### ✅ `bash`
+
+**Run exact regression tests and show final diff**
+
+$ cd /tmp/bugbash_feature-werkzeug-signed_int_parsing-api_contract-66a9da7c_goldeneye_pezfg13a/repo && docker exec bugbash-57527dad bash -lc 'cd /repo && python3 -m pytest tests/sansio/test_request.py::test_content_length[headers4-0] tests/test_http.py::test_content_range_invalid_int[1-+2/3] -xvs' && echo '---DIFF---' && git --no-pager diff
+
+<details>
+<summary>31 lines</summary>
+
+```diff
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: timeout-2.4.0, anyio-4.12.1
+collecting ... collected 2 items
+
+tests/sansio/test_request.py::test_content_length[headers4-0] PASSED
+tests/test_http.py::test_content_range_invalid_int[1-+2/3] PASSED
+
+============================== 2 passed in 0.05s ===============================
+---DIFF---
+diff --git a/src/werkzeug/_internal.py b/src/werkzeug/_internal.py
+index 79b22cf..4e9dc71 100644
+--- a/src/werkzeug/_internal.py
++++ b/src/werkzeug/_internal.py
+@@ -193,15 +193,15 @@ class _DictAccessorProperty(t.Generic[_TAccessorValue]):
+         return f"<{type(self).__name__} {self.name}>"
+ 
+ 
+-_plain_int_re = re.compile(r"[+-]?\d+", re.ASCII)
++_plain_int_re = re.compile(r"-?\d+", re.ASCII)
+ 
+ 
+ def _plain_int(value: str) -> int:
+-    """Parse an int only if it is only ASCII digits with an optional sign.
++    """Parse an int only if it is only ASCII digits with an optional ``-``.
+ 
+-    This disallows ``_`` and non-ASCII digits, which are accepted by ``int`` but
+-    are not allowed in protocol and header values. Both ``+`` and ``-`` signs
+-    are accepted to support signed integer formats.
++    This disallows ``+``, ``_``, and non-ASCII digits, which are accepted by
++    ``int`` but are not allowed in protocol and header values. A leading ``-``
++    is accepted to support signed integer formats such as range offsets.
+ 
+     Any leading or trailing whitespace is stripped.
+     """
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 59s</sub>
+
+### ✅ `sql`
+
+**Complete bugfix todo**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "description": "Complete bugfix todo",
+  "query": "UPDATE todos SET status = 'done', updated_at = CURRENT_TIMESTAMP WHERE id = 'fix-signed-int-headers';"
+}
+```
+
+</details>
+
+```
+1 row(s) updated.
+```
+
+
+---
+
+<sub>⏱️ 2m 9s</sub>
+
+### 💬 Copilot
+
+**Fixed.** I tightened the shared integer parser in `src/werkzeug/_internal.py` so HTTP header values with a leading `+` are rejected again, while still allowing the negative form needed for range parsing.
+
+This restores the expected behavior for malformed `Content-Length` and `Content-Range` values without changing unrelated code.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
